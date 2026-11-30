@@ -92,7 +92,6 @@ paylaşabilirsin.
 - **Sayfa 3** — AUM ve fon sayıları (Farshad'ın günlük raporu, Outlook) → `Veri_Kaynagi.xlsx` → `Kapak_Ozet`
 - **Sayfa 7** — Kötümser/Baz/İyimser senaryo sütunları (analist görüşü) → `Piyasa_Senaryolari`
 - **Sayfa 8** — Makro Tahminler'in "2026T" sütunu (analist/Ata Yatırım tahmini) → `Makro_Gostergeler`
-- **Sayfa 24** — Peer F/K grafiğinin "Türkiye" satırı (ayrı, Bloomberg/Ata Yatırım kaynaklı — 9 emsal ülke otomatik ama bu satır değil) → `Peer_PE_Karsilastirma`
 - **Fon sayfaları** — temettü verimi tabloları (sadece çeyreklik dağıtım sonrası değişir) → `Fon_Temettu_Verimi`
 - Yukarıdakilerin hepsi zaten haftada bir bile değişmeyebilir — "her hafta mutlaka" değil, sadece "otomatik değil".
 
