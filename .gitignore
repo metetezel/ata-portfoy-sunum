@@ -24,3 +24,8 @@ evds_api_anahtari.txt
 
 # Ata Yatirim makro tahmin raporlari — kurum ici kaynak, repoya girmez.
 Macroforecasts*.xlsx
+
+# Yabanci yatirimci sunumu: DPM (musteri hesabi) getiri girdisi — repo PUBLIC, musteri verisi girmez.
+# DPM verisi girildikten sonra ata-portfoy-web/data/yabanci_getiriler.json da DPM getirilerini
+# icerir: o hali COMMIT EDILMEMELI (bkz. Pazartesi_Rutini.md, "Yabanci yatirimci sunumu").
+dpm_getirileri_girdi.json
