@@ -13,8 +13,7 @@ Etem Bey'in talebi: potansiyel yabancı yatırımcılar için kısa İngilizce t
 Etem Bey vazgeçti, ama kod silinmedi: `build_dpm_panel.py`, `components/Dpm*.tsx`, `lib/dpmPanel.ts` (sayfaya bağlı DEĞİL) ve `ata-portfoy-web/scripts/dpm-dashboard-pdf.mjs` (+ `dpm-dashboard-en.mjs`): `Z:\portfolio_allocation_v2.html` dashboard'unu tek hesap için anonim, İngilizce PDF'e çevirir. Hesap kodu repoda YOK (public): `dpm_hesap.txt` (gitignored) ya da `DPM_HESAP` ortam değişkeni. Yeniden istenirse: slaytlar için `page.tsx`'e geri bağlanır, ek PDF için `node scripts/dpm-dashboard-pdf.mjs <cikti.pdf>` (Z: erişimi gerekir).
 
 ## Bekleyen
-1. DPM tanımı ve slayt 3 hizmet açıklamaları: Etem Bey teyit edecek.
-2. Fon kataloğu (slayt 4): hangi fonların yurt dışına gösterileceği ve resmi İngilizce adlar Etem Bey'in kararı.
+Açık iş yok. DPM tanımı (slayt 6) ve fon kataloğu (slayt 4) metinleri bizim yazdığımız hâliyle kaldı; Etem Bey 4 Aralık mailinde itiraz etmedi. Yeni yorum gelirse buraya eklenir.
 
 ## Yorum gelirse nereyi değiştireceğim?
 | Ne | Nerede |
