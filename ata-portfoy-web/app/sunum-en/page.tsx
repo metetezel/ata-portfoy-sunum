@@ -4,20 +4,6 @@ import { Sayfa } from "@/components/Sayfa";
 import { SirketlerSemasi } from "@/components/SirketlerSemasi";
 import { YabanciGetiriTablosu, type YabanciGetiriSatiri } from "@/components/YabanciGetiriTablosu";
 import { DpmBarGrafik } from "@/components/DpmBarGrafik";
-import { getDpmPanel } from "@/lib/dpmPanel";
-import { DpmHesapPaneli } from "@/components/DpmHesapPaneli";
-import {
-  DpmDagilimSlayti,
-  DpmGuncelPortfoySlayti,
-  DpmExposureSlayti,
-  DpmAktifAgirlikSlayti,
-  DpmAtifSlayti,
-  DpmNakitSlayti,
-  DpmMenkulGecmisSlayti,
-  DpmDrawdownSlayti,
-  DpmKzSlayti,
-  DpmGetiriOzetiSlayti,
-} from "@/components/DpmDetaySlaytlari";
 
 // Yabancı yatırımcı için kısa (6 slayt) İngilizce tanıtım — Etem Öztekin'in
 // 2026-12-03 talebi. Haftalık /sunum'dan bağımsız: mevcut Türkçe deck'e dokunmaz,
@@ -155,16 +141,9 @@ export default async function YabanciSunumSayfasi() {
   // Fund Performance slaytı yalnızca son 3 dönemi gösterir (Etem Bey, 2026-12-04): 2024, 2025, 2026 YTD.
   const gosterilenDonemler = g.donemler.slice(-3);
 
-  // Slayt 7: DPM hesap paneli (data/dpm_panel.json, gitignored). Dosya yoksa slayt hiç çıkmaz.
-  const dpmPanel = getDpmPanel();
-  // Sayfa numarası: 6. slayttan (DPM paneli) itibaren sırayla artar; paneldeki slayt sayısı veriye göre değişir.
-  let sayfaNo = 5;
-  const sn = () => ++sayfaNo;
-  // Fund code -> English name, used where the account panel lists holdings by code.
-  const fonAdlari: Record<string, string> = Object.fromEntries(Object.entries(KATALOG_EN).map(([kod, v]) => [kod, v.ad]));
+  // DPM hesap paneli ve detay slaytları sunumdan çıkarıldı (Etem Bey, 2026-12-04: "DPM örneği koymaktan vazgeçtim").
+  // Bileşenler ve lib/dpmPanel.ts duruyor; yeniden eklenecekse bu sayfaya geri bağlanır.
   const dpmVar = g.dpm.veri_var;
-  const dpmSI = dpmPanel?.donemsel.find((r) => r.donem === "SI") ?? null;
-  const pctIsaret = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
   const dpmSatiri: YabanciGetiriSatiri = {
     kod: "DPM",
     ad: "Representative discretionary account (anonymized)",
@@ -339,33 +318,6 @@ export default async function YabanciSunumSayfasi() {
             </>
           ) : (
             <div className="flex flex-1 flex-col gap-3">
-              {dpmSI && (
-                <div>
-                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-faint">
-                    Representative client account (anonymized) · since {uzunTarihEn(dpmPanel!.baslangic)} · time-weighted, before tax
-                  </div>
-                  <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
-                    {[
-                      ["Return in TRY", dpmSI.portfoy_tl, `Benchmark ${pctIsaret(dpmSI.bench_tl)}`],
-                      ["Return in USD", dpmSI.portfoy_usd, `Benchmark ${pctIsaret(dpmSI.bench_usd)}`],
-                      ["Active return (TRY)", dpmSI.fark_tl, "points versus benchmark"],
-                    ].map(([b, v, a]) => (
-                      <div key={b as string} className="rounded-lg border border-line bg-bg-sunken px-4 py-2">
-                        <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-faint">{b}</div>
-                        <div className={`font-display text-2xl font-bold text-accent`}>
-                          {b === "Active return (TRY)" ? `${(v as number) > 0 ? "+" : ""}${(v as number).toFixed(1)} pts` : pctIsaret(v as number)}
-                        </div>
-                        <div className="text-[10px] text-ink-soft">{a}</div>
-                      </div>
-                    ))}
-                    <div className="rounded-lg border border-line bg-bg-sunken px-4 py-2">
-                      <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-faint">Volatility (annual)</div>
-                      <div className="font-display text-2xl font-bold text-accent">{dpmPanel!.metrikler.volatilite.toFixed(1)}%</div>
-                      <div className="text-[10px] text-ink-soft">Benchmark {dpmPanel!.metrikler.bench_volatilite.toFixed(1)}%</div>
-                    </div>
-                  </div>
-                </div>
-              )}
               <div className="grid flex-1 grid-cols-[1fr_1fr] gap-5">
                 <div className="flex flex-col justify-between gap-3">
                   {[
@@ -412,63 +364,11 @@ export default async function YabanciSunumSayfasi() {
                   </table>
                 </div>
               </div>
-              {dpmPanel ? (
-                <p className="text-[9px] leading-snug text-ink-faint">
-                  Benchmark of the account shown: BIST 100 index return plus 5% per year. Full return, risk and attribution report of the same account on the following pages.
-                  Past performance is not indicative of future results.
-                </p>
-              ) : (
-                <div className="rounded-lg border-2 border-dashed border-accent-warm bg-bg-sunken px-5 py-3 text-center">
-                  <span className="font-display text-sm font-bold text-accent-warm">DRAFT — representative account returns (TRY / USD, 2021 – {bitisEn}) to be added</span>
-                </div>
-              )}
+              <p className="text-[9px] leading-snug text-ink-faint">Past performance is not indicative of future results.</p>
             </div>
           )}
         </div>
       </Sayfa>
-
-      {/* 7+ — the same anonymized account's analysis, one section per slide (skipped if data/dpm_panel.json is absent) */}
-      {dpmPanel && (
-        <>
-          <Sayfa numara={sn()}>
-            <DpmHesapPaneli d={dpmPanel} />
-          </Sayfa>
-          <Sayfa numara={sn()}>
-            <DpmDrawdownSlayti d={dpmPanel} />
-          </Sayfa>
-          <Sayfa numara={sn()}>
-            <DpmDagilimSlayti d={dpmPanel} adlar={fonAdlari} />
-          </Sayfa>
-          <Sayfa numara={sn()}>
-            <DpmGuncelPortfoySlayti d={dpmPanel} adlar={fonAdlari} />
-          </Sayfa>
-          <Sayfa numara={sn()}>
-            <DpmExposureSlayti d={dpmPanel} />
-          </Sayfa>
-          <Sayfa numara={sn()}>
-            <DpmAktifAgirlikSlayti d={dpmPanel} />
-          </Sayfa>
-          <Sayfa numara={sn()}>
-            <DpmAtifSlayti d={dpmPanel} />
-          </Sayfa>
-          <Sayfa numara={sn()}>
-            <DpmNakitSlayti d={dpmPanel} />
-          </Sayfa>
-          {Array.from({ length: Math.ceil(dpmPanel.gecmis.length / 4) }, (_, i) => (
-            <Sayfa key={"g" + i} numara={sn()}>
-              <DpmMenkulGecmisSlayti d={dpmPanel} adlar={fonAdlari} bolum={i} toplamBolum={Math.ceil(dpmPanel.gecmis.length / 4)} />
-            </Sayfa>
-          ))}
-          <Sayfa numara={sn()}>
-            <DpmGetiriOzetiSlayti d={dpmPanel} adlar={fonAdlari} />
-          </Sayfa>
-          {Array.from({ length: Math.ceil(dpmPanel.kz.satirlar.length / 24) }, (_, i) => (
-            <Sayfa key={"k" + i} numara={sn()}>
-              <DpmKzSlayti d={dpmPanel} bolum={i} toplamBolum={Math.ceil(dpmPanel.kz.satirlar.length / 24)} satirSayisi={24} />
-            </Sayfa>
-          ))}
-        </>
-      )}
 
       {/* 8 — Contact */}
       <Sayfa>
