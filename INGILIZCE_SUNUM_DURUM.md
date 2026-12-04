@@ -37,11 +37,11 @@ Açık iş yok. DPM tanımı (slayt 6) ve fon kataloğu (slayt 4) metinleri bizi
 - Sunumdaki "TRY 18 bn / 24 funds" bilerek değiştirilmedi (Farshad Bey'in günlük raporundan; dışarıya kapalı fonlar dahil).
 
 ## Başka bir bilgisayardan çalışmak
-Kod GitHub'da: `github.com/metetezel/ata-portfoy-sunum`, dal **`ingilizce-yatirimci-sunumu`** (henüz `master`'a birleşmedi).
+Kod GitHub'da: `github.com/metetezel/ata-portfoy-sunum`. İngilizce sunum 4 Aralık 2026'da `master`'a birleştirildi (`ingilizce-yatirimci-sunumu` dalı da duruyor ama artık gerekmiyor).
 
-**A) O bilgisayarda Z: (VPN) erişimi varsa — en kolayı:** Proje Z:'de, hepsi orada hazır (DPM girdi dosyası dahil). Z:'deki klasör **`ingilizce-yatirimci-sunumu` dalında** olmalı (`git branch --show-current`). Sonra `Haftalik Rutin\2 - Web Sunucusunu Baslat.bat` → http://localhost:3000/sunum-en → `npm run export -- --en`. (Node/Python/Playwright kurulumu için `BASLANGIC.md` → "İlk kurulum".)
+**A) O bilgisayarda Z: (VPN) erişimi varsa — en kolayı:** Proje Z:'de, hepsi orada hazır (DPM girdi dosyası dahil). Sonra `Haftalik Rutin\2 - Web Sunucusunu Baslat.bat` → http://localhost:3000/sunum-en → `npm run export -- --en`. (Node/Python/Playwright kurulumu için `BASLANGIC.md` → "İlk kurulum".)
 
-**B) Z: erişimi yoksa:** GitHub'dan indir — **ZIP indirirken dal listesinden `ingilizce-yatirimci-sunumu`'nu seç** (varsayılan `master`'da İngilizce sunum yok!) ya da `git clone -b ingilizce-yatirimci-sunumu https://github.com/metetezel/ata-portfoy-sunum.git`. Sınırlar: fiyat verisi Broşür'den (`\atafiles\...\COPY Fon Broşür.xlsx`) geldiği için `python build_yabanci_getiriler.py` Z:/VPN olmadan çalışmaz; repodaki `data/yabanci_getiriler.json` son hâlin anlık görüntüsü, onunla sayfa ve export yine çalışır.
+**B) Z: erişimi yoksa:** GitHub'dan indir — ZIP'te varsayılan `master` yeterli, ya da `git clone https://github.com/metetezel/ata-portfoy-sunum.git`. Sınırlar: fiyat verisi Broşür'den (`\atafiles\...\COPY Fon Broşür.xlsx`) geldiği için `python build_yabanci_getiriler.py` Z:/VPN olmadan çalışmaz; repodaki `data/yabanci_getiriler.json` son hâlin anlık görüntüsü, onunla sayfa ve export yine çalışır.
 
 **DPM girdisi GitHub'da YOK** (`dpm_getirileri_girdi.json` `.gitignore`'da, repo public). Başka bilgisayarda DPM verisi girecekseniz dosyayı elle taşıyın ya da orada yeniden doldurun; müşteri verisini GitHub'a göndermeyin.
 
