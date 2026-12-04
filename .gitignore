@@ -29,3 +29,8 @@ Macroforecasts*.xlsx
 # DPM verisi girildikten sonra ata-portfoy-web/data/yabanci_getiriler.json da DPM getirilerini
 # icerir: o hali COMMIT EDILMEMELI (bkz. Pazartesi_Rutini.md, "Yabanci yatirimci sunumu").
 dpm_getirileri_girdi.json
+
+# Yabanci yatirimci sunumu, slayt 7: DPM musteri hesabinin getiri serisi (build_dpm_panel.py uretir).
+# Repo PUBLIC - musteri verisi girmez. Dosya yoksa slayt otomatik atlanir.
+ata-portfoy-web/data/dpm_panel.json
+dpm_hesap.txt

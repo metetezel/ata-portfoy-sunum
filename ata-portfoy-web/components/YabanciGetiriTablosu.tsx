@@ -16,7 +16,7 @@ export function fmtPct(v: number) {
 function Hucre({ v, kismi }: { v: number | undefined; kismi?: boolean }) {
   if (v === undefined) return <span className="text-ink-faint">n/a</span>;
   return (
-    <span className={v < 0 ? "text-critical" : "text-ink"}>
+    <span className="text-ink">
       {fmtPct(v)}
       {kismi && <sup className="text-accent-warm">*</sup>}
     </span>

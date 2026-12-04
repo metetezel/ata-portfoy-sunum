@@ -3,20 +3,29 @@
 Etem Bey'in talebi: potansiyel yabancı yatırımcılar için kısa İngilizce tanıtım. Haftalık Türkçe deck'ten ayrı, ona dokunmaz.
 
 ## Durum
-- **Hazır:** 7 slayt, PDF ve PPTX → `Sunum Dosyaları\PDF\2026\` ve `\PowerPoint\2026\`, dosya adı `Ata Portfoy Investor Presentation - 30 November 2026`.
-- **Kod:** `ingilizce-yatirimci-sunumu` dalı, commit `94900be` (henüz push/merge edilmedi).
-- **Slaytlar:** 1 Kapak · 2 Ata Group · 3 About Ata Portföy · 4 Our Funds (16 fon) · 5 Fund Performance · 6 DPM · 7 İletişim.
+- **Hazır:** 22 slayt, PDF ve PPTX → `Sunum Dosyaları\PDF6\` ve `\PowerPoint6\`, dosya adı `Ata Portfoy Investor Presentation - 30 November 2026`.
+- **Kod:** `ingilizce-yatirimci-sunumu` dalı. 2026-12-04 akşamı yapılan Etem Bey yorumları ve DPM slaytları henüz commit edilmedi.
+- **Slaytlar:** 1 Kapak · 2 Ata Group · 3 About Ata Portföy · 4 Our Funds (16 fon) · 5 Fund Performance (2024–2026 YTD) · 6 DPM (özet + hesap sonuçları) · 7–21 DPM hesabı paneli (aşağıya bak) · 22 İletişim.
+- **Etem Bey'in 4 Aralık yorumları uygulandı:** AUM büyük USD 433 mn / altında TRY 22 bn (Kapak_Ozet'te 18 mr yazıyor, İngilizce deck'te Etem Bey'in rakamı kullanılır, Türkçe deck'e dokunulmadı); Fund Performance'ta yalnızca 2024-25-26; DPM slaydı zenginleştirildi; son sayfaya Samet Zağlı ve Farshad Mirzazadeh eklendi.
 
-## Bekleyen (Etem Bey'in cevabına bağlı)
-1. **DPM getirileri** (slayt 6): yıllık TL getirileri (2021–2025, 2026 YTD) gelince `dpm_getirileri_girdi.json`'a yaz → `python build_yabanci_getiriler.py` → deck'i yeniden üret. Şu an genel bir DPM açıklaması + "DRAFT" kutusu var.
-2. **DPM tanımı** ve **slayt 3 hizmet açıklamaları**: Etem Bey teyit edecek (Ata'nın gerçek DPM şartlarını bilmiyoruz, genel tanım yazıldı).
-3. **Fon kataloğu** (slayt 4): hangi fonların yurt dışına gösterileceği ve resmi İngilizce adlar Etem Bey'in kararı. LRT/AI1 risk ve ücret bilgisi elle girildi (`Fon_Katalog`'da yok).
+## DPM hesabı paneli (7–21. slaytlar)
+Kaynak: `Z:\portfolio_allocation_v2.html` ("ÖPY Hesaplar Analizi"), seçilen müşteri hesabı, **adı ve numarası gizli**. Hesap kodu repoda YOK (public): `dpm_hesap.txt` dosyasında (gitignored) ya da `DPM_HESAP` ortam değişkeninde. `build_dpm_panel.py` hesabı HTML'den okur, panelin formülleriyle hesaplar, `ata-portfoy-web/data/dpm_panel.json`'a yazar. Dosya `.gitignore`'da: yoksa slaytlar otomatik çıkmaz. İçerik: getiri ve risk, drawdown, portföy dağılımı, güncel portföy, exposure, aktif ağırlık, atıf, nakit akışı, menkul geçmişi (elde tutulan 14 kıymet), kıymet getiri özeti, hisse K/Z (adet/fiyat yok).
+- Hesap 03.02.2026'da başladı: 2021–2025 takvim yılı DPM getirisi yok ve artık istenmiyor (Etem Bey'in yeni talebi bu paneldi). `dpm_getirileri_girdi.json` yolu kullanılmıyor.
+- Renk kararı: bizim hesap/fon negatifleri nötr renkte, yalnızca benchmark negatifleri kırmızı.
+- Bilerek alınmadı: Matris/Yatırımcı varlık dağılımı (diğer müşteri hesapları), FIFO satış listesi, elden çıkmış menkullerin geçmişi.
+- Veriyi yenilemek için: `python build_dpm_panel.py` (Z: erişimi gerekir), sonra export. Başka bilgisayarda Z: yoksa bu slaytlar çıkmaz.
+
+## Bekleyen
+1. Etem Bey'in dashboard raporu için "ek olarak mı, ana akışta mı" kararı (şu an ana akışta).
+2. DPM tanımı ve slayt 3 hizmet açıklamaları: Etem Bey teyit edecek.
+3. Fon kataloğu (slayt 4): hangi fonların yurt dışına gösterileceği ve resmi İngilizce adlar Etem Bey'in kararı.
 
 ## Yorum gelirse nereyi değiştireceğim?
 | Ne | Nerede |
 |---|---|
 | Slayt metinleri, fon adları, kapak, başlıklar | `ata-portfoy-web/app/sunum-en/page.tsx` |
 | Getiri tablosunun görünümü | `ata-portfoy-web/components/YabanciGetiriTablosu.tsx` |
+| DPM hesabı slaytları (7–21) | `components/DpmHesapPaneli.tsx`, `DpmDetaySlaytlari.tsx`, `DpmGrafikleri.tsx`; veri `build_dpm_panel.py` |
 | Getiri rakamları (yeni tarih, yeni fon) | `build_yabanci_getiriler.py` → `data/yabanci_getiriler.json` |
 | Fon risk/ücret (katalog) | `Veri_Kaynagi.xlsx` > `Fon_Katalog` (risk otomatik, `guncelle_fon_risk_degerleri.py`) |
 
@@ -26,7 +35,8 @@ Etem Bey'in talebi: potansiyel yabancı yatırımcılar için kısa İngilizce t
 3. PDF/PPTX açıksa yazılamaz (`EBUSY`): önce kapat.
 
 ## Dikkat
-- **GitHub repo'su PUBLIC.** DPM getirisi bir müşteri hesabından geleceği için `dpm_getirileri_girdi.json` `.gitignore`'da; DPM girildikten sonra `ata-portfoy-web/data/yabanci_getiriler.json` da müşteri getirisi içerir → **o hâli commit etme.**
+- **GitHub repo'su PUBLIC.** Müşteri hesabı verisi (`data/dpm_panel.json`, `dpm_getirileri_girdi.json`) `.gitignore`'da; **hiçbir müşteri verisini commit etme.**
+- Dev sunucu, yeni eklenen Tailwind sınıflarını dosya kopyalamadan sonra algılamıyor: yeni sınıf eklediysen sunucuyu durdurup `.next` klasörünü silerek yeniden başlat.
 - Tabloda font/boşluk değiştirirsen mutlaka çıktıyı (PDF) kontrol et: son satır ("USD/TRY change") sayfa dışına taşabiliyor.
 - Getiri tablosunda AYA temettü dahil gösteriliyor (alt satırda yalnızca fiyat). Diğer fonlarda temettü yok.
 - Sunumdaki "TRY 18 bn / 24 funds" bilerek değiştirilmedi (Farshad Bey'in günlük raporundan; dışarıya kapalı fonlar dahil).

@@ -4,6 +4,20 @@ import { Sayfa } from "@/components/Sayfa";
 import { SirketlerSemasi } from "@/components/SirketlerSemasi";
 import { YabanciGetiriTablosu, type YabanciGetiriSatiri } from "@/components/YabanciGetiriTablosu";
 import { DpmBarGrafik } from "@/components/DpmBarGrafik";
+import { getDpmPanel } from "@/lib/dpmPanel";
+import { DpmHesapPaneli } from "@/components/DpmHesapPaneli";
+import {
+  DpmDagilimSlayti,
+  DpmGuncelPortfoySlayti,
+  DpmExposureSlayti,
+  DpmAktifAgirlikSlayti,
+  DpmAtifSlayti,
+  DpmNakitSlayti,
+  DpmMenkulGecmisSlayti,
+  DpmDrawdownSlayti,
+  DpmKzSlayti,
+  DpmGetiriOzetiSlayti,
+} from "@/components/DpmDetaySlaytlari";
 
 // Yabancı yatırımcı için kısa (6 slayt) İngilizce tanıtım — Etem Öztekin'in
 // 2026-12-03 talebi. Haftalık /sunum'dan bağımsız: mevcut Türkçe deck'e dokunmaz,
@@ -45,8 +59,8 @@ const KATALOG_EN: Record<string, { ad: string; tur: string }> = {
 
 const UNVANLAR: Record<string, string> = {
   "Etem Öztekin": "CEO & Member of the Board",
-  "Şebnem Kaya": "Deputy General Manager",
-  "Funda Sevgi Tunal": "Director",
+  "Şebnem Kaya": "Deputy General Manager, Portfolio Manager, Sales & Marketing",
+  "Funda Sevgi Tunal": "Director, Sales & Marketing",
 };
 
 const HIZMETLER = [
@@ -84,7 +98,13 @@ export default async function YabanciSunumSayfasi() {
   const tarih = getRaporTarihi();
   const kapakOzet = getKapakOzet();
   const toplamFon = (kapakOzet?.Yatirim_Fon_Sayisi ?? 0) + (kapakOzet?.Serbest_Fon_Sayisi ?? 0);
-  const ekip = getEkip();
+  // Ekip sayfası (Veri_Kaynagi > Ekip) Türkçe deck'le ortak; Samet ve Farshad yalnızca İngilizce deck'e eklendi
+  // (Etem Bey, 2026-12-04). Unvan/telefon/e-posta Outlook kişi kartlarından (2026-12-04).
+  const ekip = [
+    ...getEkip(),
+    { Ad_Soyad: "Farshad Mirzazadeh", Unvan: "Senior Manager & Portfolio Manager", Telefon: "0212 310 63 13", Eposta: "farshad.mirzazadeh@ataportfoy.com.tr" },
+    { Ad_Soyad: "Samet Zağlı", Unvan: "Deputy General Manager & Portfolio Manager", Telefon: "0212 310 63 73", Eposta: "samet.zagli@ataportfoy.com.tr" },
+  ];
   // Yurt dışına satılabilecek fonlar (Mete, 2026-12-04). AI1 ve LRT Fon_Katalog'da yok →
   // risk/ücret "—" (bilgi gelince Fon_Katalog'a eklenirse otomatik dolar).
   const KATALOG_SIRASI = ["AYA", "AAV", "TLZ", "URA", "JET", "YLC", "RTG", "AED", "AAS", "AI1", "LRT", "ANZ", "DGH", "AAL", "PKF", "PKP"];
@@ -109,7 +129,11 @@ export default async function YabanciSunumSayfasi() {
   const ytdEtiket = g.donemler[g.donemler.length - 1];
 
   const kurBitis = g.usdtry[g.bitis];
-  const aumUsdMilyon = kapakOzet?.AUM_Milyar_TL && kurBitis ? Math.round((Number(kapakOzet.AUM_Milyar_TL) * 1000) / kurBitis / 10) * 10 : null;
+  // AUM: Etem Bey'in 2026-12-04 yorumu — USD karşılığı büyük puntoyla, altında TRY 22 bn. Veri_Kaynagi > Kapak_Ozet'te
+  // 18 mr yazıyor (Türkçe haftalık deck onu kullanır, dokunulmadı); İngilizce deck'te Etem Bey'in rakamı kullanılır.
+  // 22 mr / 50.79 (30.11.2026 USD/TRY) = USD 433 mn, Etem Bey'in yazdığı rakamla aynı.
+  const AUM_TL_MILYAR_EN = 22;
+  const aumUsdMilyon = kurBitis ? Math.round((AUM_TL_MILYAR_EN * 1000) / kurBitis) : null;
 
   const fonSatirlari: YabanciGetiriSatiri[] = FONLAR.map((f) => ({
     ...f,
@@ -128,9 +152,19 @@ export default async function YabanciSunumSayfasi() {
     kurDegisimi[d] = Math.round((b / a - 1) * 1000) / 10;
   });
 
-  const lrtKismi = fonSatirlari.find((s) => s.kod === "LRT")?.getiriler["2023"]?.kismi_baslangic;
+  // Fund Performance slaytı yalnızca son 3 dönemi gösterir (Etem Bey, 2026-12-04): 2024, 2025, 2026 YTD.
+  const gosterilenDonemler = g.donemler.slice(-3);
 
+  // Slayt 7: DPM hesap paneli (data/dpm_panel.json, gitignored). Dosya yoksa slayt hiç çıkmaz.
+  const dpmPanel = getDpmPanel();
+  // Sayfa numarası: 6. slayttan (DPM paneli) itibaren sırayla artar; paneldeki slayt sayısı veriye göre değişir.
+  let sayfaNo = 5;
+  const sn = () => ++sayfaNo;
+  // Fund code -> English name, used where the account panel lists holdings by code.
+  const fonAdlari: Record<string, string> = Object.fromEntries(Object.entries(KATALOG_EN).map(([kod, v]) => [kod, v.ad]));
   const dpmVar = g.dpm.veri_var;
+  const dpmSI = dpmPanel?.donemsel.find((r) => r.donem === "SI") ?? null;
+  const pctIsaret = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(1)}%`;
   const dpmSatiri: YabanciGetiriSatiri = {
     kod: "DPM",
     ad: "Representative discretionary account (anonymized)",
@@ -194,10 +228,8 @@ export default async function YabanciSunumSayfasi() {
           </p>
           <div className="mb-5 grid grid-cols-3 gap-4">
             <div className="rounded-lg border border-line bg-bg-sunken px-5 py-3">
-              <div className="font-display text-3xl font-bold text-accent">TRY {kapakOzet?.AUM_Milyar_TL} bn</div>
-              <div className="text-xs text-ink-soft">
-                Assets under management{aumUsdMilyon ? ` (≈ USD ${aumUsdMilyon} mn)` : ""}
-              </div>
+              <div className="font-display text-3xl font-bold text-accent">{aumUsdMilyon ? `USD ${aumUsdMilyon} mn` : `TRY ${AUM_TL_MILYAR_EN} bn`}</div>
+              <div className="text-xs text-ink-soft">Assets under management · TRY {AUM_TL_MILYAR_EN} bn</div>
             </div>
             <div className="rounded-lg border border-line bg-bg-sunken px-5 py-3">
               <div className="font-display text-3xl font-bold text-accent-warm">{toplamFon}</div>
@@ -272,19 +304,14 @@ export default async function YabanciSunumSayfasi() {
       <Sayfa numara={4}>
         <div className="flex h-full flex-col">
           <h1 className="mb-1 font-display text-3xl font-bold text-ink">Fund Performance</h1>
-          <p className="mb-4 text-sm text-ink-soft">Calendar-year returns in TRY and USD, 2021 – {bitisEn}</p>
-          <YabanciGetiriTablosu satirlar={fonSatirlari} donemler={g.donemler} referansSatiri={{ ad: "USD/TRY change", degerler: kurDegisimi }} />
+          <p className="mb-4 text-sm text-ink-soft">Calendar-year returns in TRY and USD, {gosterilenDonemler[0]} – {bitisEn}</p>
+          <YabanciGetiriTablosu satirlar={fonSatirlari} donemler={gosterilenDonemler} referansSatiri={{ ad: "USD/TRY change", degerler: kurDegisimi }} />
           <div className="mt-4 space-y-1 text-[10px] leading-snug text-ink-faint">
             <p>
               Calendar-year returns (1 January – 31 December), net of fund management fees, before taxes, based on daily fund unit prices published on TEFAS;
               AYA returns include its quarterly dividend distributions, assumed reinvested. USD returns are the TRY return adjusted for the change in
               USD/TRY over the same period; they show what a USD-based investor would have earned after TRY depreciation. {ytdEtiket}: 31 December {Number(ytdEtiket.slice(0, 4)) - 1} – {bitisEn}.
             </p>
-            {lrtKismi && (
-              <p>
-                <span className="text-accent-warm">*</span> LRT: return since the fund&apos;s first unit price on {uzunTarihEn(lrtKismi)}; the fund has no full-year track record before 2024.
-              </p>
-            )}
             <p>Past performance is not indicative of future results.</p>
           </div>
         </div>
@@ -311,25 +338,54 @@ export default async function YabanciSunumSayfasi() {
               </p>
             </>
           ) : (
-            <div className="flex flex-1 flex-col gap-4">
+            <div className="flex flex-1 flex-col gap-3">
+              {dpmSI && (
+                <div>
+                  <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wide text-ink-faint">
+                    Representative client account (anonymized) · since {uzunTarihEn(dpmPanel!.baslangic)} · time-weighted, before tax
+                  </div>
+                  <div className="grid gap-3" style={{ gridTemplateColumns: "repeat(4, minmax(0, 1fr))" }}>
+                    {[
+                      ["Return in TRY", dpmSI.portfoy_tl, `Benchmark ${pctIsaret(dpmSI.bench_tl)}`],
+                      ["Return in USD", dpmSI.portfoy_usd, `Benchmark ${pctIsaret(dpmSI.bench_usd)}`],
+                      ["Active return (TRY)", dpmSI.fark_tl, "points versus benchmark"],
+                    ].map(([b, v, a]) => (
+                      <div key={b as string} className="rounded-lg border border-line bg-bg-sunken px-4 py-2">
+                        <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-faint">{b}</div>
+                        <div className={`font-display text-2xl font-bold text-accent`}>
+                          {b === "Active return (TRY)" ? `${(v as number) > 0 ? "+" : ""}${(v as number).toFixed(1)} pts` : pctIsaret(v as number)}
+                        </div>
+                        <div className="text-[10px] text-ink-soft">{a}</div>
+                      </div>
+                    ))}
+                    <div className="rounded-lg border border-line bg-bg-sunken px-4 py-2">
+                      <div className="text-[10px] font-semibold uppercase tracking-wide text-ink-faint">Volatility (annual)</div>
+                      <div className="font-display text-2xl font-bold text-accent">{dpmPanel!.metrikler.volatilite.toFixed(1)}%</div>
+                      <div className="text-[10px] text-ink-soft">Benchmark {dpmPanel!.metrikler.bench_volatilite.toFixed(1)}%</div>
+                    </div>
+                  </div>
+                </div>
+              )}
               <div className="grid flex-1 grid-cols-[1fr_1fr] gap-5">
                 <div className="flex flex-col justify-between gap-3">
                   {[
                     ["Client mandate", "The portfolio is built around the client's objectives, risk appetite and investment constraints."],
                     ["Discretion", "The portfolio manager takes investment decisions within the agreed mandate, without needing approval for each trade."],
+                    ["Investment universe", "Funds managed by Ata Portföy, listed equities, deposits and money-market instruments, as set out in the mandate."],
+                    ["Transparent reporting", "Account-level time-weighted return, risk measures, allocation and performance attribution versus a benchmark, in TRY and USD."],
                   ].map(([b, m]) => (
-                    <div key={b} className="flex-1 rounded-lg border border-line px-5 py-3">
-                      <div className="mb-1 font-display text-base font-bold text-accent">{b}</div>
-                      <p className="text-[13px] leading-relaxed text-ink-soft">{m}</p>
+                    <div key={b} className="flex-1 rounded-lg border border-line px-5 py-2.5">
+                      <div className="mb-0.5 font-display text-base font-bold text-accent">{b}</div>
+                      <p className="text-[12.5px] leading-snug text-ink-soft">{m}</p>
                     </div>
                   ))}
                 </div>
                 <div className="overflow-hidden rounded-lg border border-line">
                   <table className="h-full w-full table-fixed text-[12px]">
                     <colgroup>
-                      <col style={{ width: "24%" }} />
+                      <col style={{ width: "22%" }} />
                       <col style={{ width: "38%" }} />
-                      <col style={{ width: "38%" }} />
+                      <col style={{ width: "40%" }} />
                     </colgroup>
                     <thead>
                       <tr className="bg-accent text-white">
@@ -342,6 +398,9 @@ export default async function YabanciSunumSayfasi() {
                       {[
                         ["Portfolio", "Same for all fund investors", "Tailored to each client"],
                         ["Decisions", "Within the fund's rules", "Within the client's mandate"],
+                        ["Universe", "The fund's stated strategy", "As set out in the client's mandate"],
+                        ["Benchmark", "The fund's own benchmark", "Set for the client's portfolio"],
+                        ["Reporting", "Fund-level reports and factsheets", "Account-level return, risk and attribution"],
                       ].map(([a, f, d]) => (
                         <tr key={a} className="border-t border-line">
                           <td className="break-words bg-bg-sunken px-3 py-2 font-semibold text-accent">{a}</td>
@@ -353,15 +412,65 @@ export default async function YabanciSunumSayfasi() {
                   </table>
                 </div>
               </div>
-              <div className="rounded-lg border-2 border-dashed border-accent-warm bg-bg-sunken px-5 py-3 text-center">
-                <span className="font-display text-sm font-bold text-accent-warm">DRAFT — representative account returns (TRY / USD, 2021 – {bitisEn}) to be added</span>
-              </div>
+              {dpmPanel ? (
+                <p className="text-[9px] leading-snug text-ink-faint">
+                  Benchmark of the account shown: BIST 100 index return plus 5% per year. Full return, risk and attribution report of the same account on the following pages.
+                  Past performance is not indicative of future results.
+                </p>
+              ) : (
+                <div className="rounded-lg border-2 border-dashed border-accent-warm bg-bg-sunken px-5 py-3 text-center">
+                  <span className="font-display text-sm font-bold text-accent-warm">DRAFT — representative account returns (TRY / USD, 2021 – {bitisEn}) to be added</span>
+                </div>
+              )}
             </div>
           )}
         </div>
       </Sayfa>
 
-      {/* 7 — Contact */}
+      {/* 7+ — the same anonymized account's analysis, one section per slide (skipped if data/dpm_panel.json is absent) */}
+      {dpmPanel && (
+        <>
+          <Sayfa numara={sn()}>
+            <DpmHesapPaneli d={dpmPanel} />
+          </Sayfa>
+          <Sayfa numara={sn()}>
+            <DpmDrawdownSlayti d={dpmPanel} />
+          </Sayfa>
+          <Sayfa numara={sn()}>
+            <DpmDagilimSlayti d={dpmPanel} adlar={fonAdlari} />
+          </Sayfa>
+          <Sayfa numara={sn()}>
+            <DpmGuncelPortfoySlayti d={dpmPanel} adlar={fonAdlari} />
+          </Sayfa>
+          <Sayfa numara={sn()}>
+            <DpmExposureSlayti d={dpmPanel} />
+          </Sayfa>
+          <Sayfa numara={sn()}>
+            <DpmAktifAgirlikSlayti d={dpmPanel} />
+          </Sayfa>
+          <Sayfa numara={sn()}>
+            <DpmAtifSlayti d={dpmPanel} />
+          </Sayfa>
+          <Sayfa numara={sn()}>
+            <DpmNakitSlayti d={dpmPanel} />
+          </Sayfa>
+          {Array.from({ length: Math.ceil(dpmPanel.gecmis.length / 4) }, (_, i) => (
+            <Sayfa key={"g" + i} numara={sn()}>
+              <DpmMenkulGecmisSlayti d={dpmPanel} adlar={fonAdlari} bolum={i} toplamBolum={Math.ceil(dpmPanel.gecmis.length / 4)} />
+            </Sayfa>
+          ))}
+          <Sayfa numara={sn()}>
+            <DpmGetiriOzetiSlayti d={dpmPanel} adlar={fonAdlari} />
+          </Sayfa>
+          {Array.from({ length: Math.ceil(dpmPanel.kz.satirlar.length / 24) }, (_, i) => (
+            <Sayfa key={"k" + i} numara={sn()}>
+              <DpmKzSlayti d={dpmPanel} bolum={i} toplamBolum={Math.ceil(dpmPanel.kz.satirlar.length / 24)} satirSayisi={24} />
+            </Sayfa>
+          ))}
+        </>
+      )}
+
+      {/* 8 — Contact */}
       <Sayfa>
         <div className="flex h-full flex-col">
           <h1 className="mb-10 font-display text-3xl font-bold text-ink">Contact — Asset Management &amp; Investment Advisory</h1>
