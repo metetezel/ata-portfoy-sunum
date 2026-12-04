@@ -5,6 +5,20 @@ NEDEN öyle çalıştığını, hangi kaynaktan geldiğini merak ediyorsanız
 `Pazartesi_Rutini.md`'ye bakın — bu dosya onun yerine geçmiyor, sadece
 önüne kısa bir özet koyuyor.
 
+## İki sunum var: haftalık Türkçe ve İngilizce yatırımcı sunumu
+
+Aynı projede, birbirine karışmadan yan yana duruyorlar. Sunucu (`Haftalik Rutin/2 - Web Sunucusunu Baslat.bat`) ikisi için de aynı.
+
+| | Haftalık Türkçe sunum | İngilizce yabancı yatırımcı sunumu (7 slayt) |
+|---|---|---|
+| Sayfa | `http://localhost:3000/sunum` | `http://localhost:3000/sunum-en` |
+| PDF/PPTX üret | `3 - PDF ve PowerPoint Uret.bat` veya `npm run export` | `npm run export -- --en` |
+| Dosya adı | `Ata Portföy Sunum - <tarih>` | `Ata Portfoy Investor Presentation - <tarih>` |
+| Kod | `ata-portfoy-web/app/sunum/page.tsx` | `ata-portfoy-web/app/sunum-en/page.tsx` |
+| Verisi | `1 - Veriyi Guncelle.bat` (haftalık rutin) | Ayrı: `python build_yabanci_getiriler.py` (rutin güncellemesi bunu yapmaz) |
+
+İki sunumun çıktısı da `Sunum Dosyaları/PDF/2026/` ve `PowerPoint/2026/` altına gider. İngilizce sunumun ayrıntıları, kararlar ve kullanılmayan DPM hesabı işi için: **`INGILIZCE_SUNUM_DURUM.md`**.
+
 ## İlk kurulum (yeni bir bilgisayarda, ör. ofis PC'si) — sadece BİR KERE
 
 Proje dosyalarının (kod/veri/script) hepsi Z:'de zaten hazır — hiçbir şey
