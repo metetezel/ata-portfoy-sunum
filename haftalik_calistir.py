@@ -28,6 +28,7 @@ FON_KODLARI = ["AYA", "AAV", "TLZ", "ANZ", "PKP", "AED", "AAS", "YLC", "RTG", "J
 ADIMLAR = [
     ("Fon performans verileri (Aylık/3A/6A/Yıllık/YBB)", ["guncelle_fon_getirileri.py"]),
     ("Ata Fonları: Güçlü Performans grafikleri (Sayfa 4-5)", ["guncelle_fon_performans_ozet.py"]),
+    ("Fon risk değerleri (Fon_Katalog, Broşür A-S-U sayfasından)", ["guncelle_fon_risk_degerleri.py"]),
     ("Fon portföy dağılımları, TEFAS", ["guncelle_fon_portfoy_dagilimi.py"]),
     ("Piyasa Tahminleri: Mevcut Durum (Sayfa 7)", ["guncelle_piyasa_verileri.py"]),
     ("F/K üçlüsü (Türkiye/GOP/Dünya) + Türkiye CDS (Sayfa 24, Degerleme_CDS_MSCI)", ["guncelle_degerleme_fk.py"]),

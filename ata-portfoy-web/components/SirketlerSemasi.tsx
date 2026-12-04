@@ -7,7 +7,7 @@ import { ataGrubuSektorleri } from "@/lib/ataGrubuSirketleri";
 // eslint-disable-next-line @next/next/no-img-element -- plain <img>: each
 // logo has its own native aspect ratio, so "fixed height, auto width" (which
 // next/image's required width/height props don't support) is what's needed.
-export function SirketlerSemasi() {
+export function SirketlerSemasi({ dil = "tr" }: { dil?: "tr" | "en" }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex flex-col items-center">
@@ -21,7 +21,7 @@ export function SirketlerSemasi() {
             className="flex items-center gap-4 border-b border-line py-1 last:border-b-0"
           >
             <div className="w-[34mm] shrink-0 font-body text-[9px] font-semibold uppercase tracking-[0.1em] text-accent">
-              {sektor.ad}
+              {dil === "en" ? sektor.adEn : sektor.ad}
             </div>
             <div className="flex flex-1 flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
               {sektor.logolar.map((dosya) => (

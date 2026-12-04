@@ -36,6 +36,9 @@ const BASE_URL = process.env.SUNUM_EXPORT_URL ?? "http://localhost:3000";
 const argv = process.argv.slice(2);
 const SADECE_PDF = argv.includes("--pdf-only");
 const SADECE_PPTX = argv.includes("--pptx-only");
+// --en: yabanci yatirimci (Ingilizce) sunumu - /sunum-en rotasi, ayri dosya adi.
+const INGILIZCE = argv.includes("--en");
+const ROTA = INGILIZCE ? "/sunum-en" : "/sunum";
 
 const MM_TO_IN = 1 / 25.4;
 const SAYFA_GENISLIK_MM = 297;
@@ -61,7 +64,7 @@ function raporTarihi() {
 
 async function sunucuHazirMi() {
   try {
-    const yanit = await fetch(`${BASE_URL}/sunum`);
+    const yanit = await fetch(`${BASE_URL}${ROTA}`);
     return yanit.ok;
   } catch {
     return false;
@@ -71,14 +74,15 @@ async function sunucuHazirMi() {
 async function main() {
   if (!(await sunucuHazirMi())) {
     console.error(
-      `Sunucuya ulaşılamadı: ${BASE_URL}/sunum\n` +
+      `Sunucuya ulaşılamadı: ${BASE_URL}${ROTA}\n` +
         `Önce "npm run dev" (ya da "npm run build && npm run start") çalıştırın, sonra bu script'i tekrar deneyin.`
     );
     process.exit(1);
   }
 
   const { tarih, uzun: uzunTarih } = raporTarihi();
-  const temelAd = `Ata Portföy Sunum - ${uzunTarih}`;
+  const uzunTarihEn = tarih.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const temelAd = INGILIZCE ? `Ata Portfoy Investor Presentation - ${uzunTarihEn}` : `Ata Portföy Sunum - ${uzunTarih}`;
   const yil = String(tarih.getFullYear());
   const pdfKlasoru = path.join(CIKTI_KLASORU, "Sunum Dosyaları", "PDF", yil);
   const pptxKlasoru = path.join(CIKTI_KLASORU, "Sunum Dosyaları", "PowerPoint", yil);
@@ -96,7 +100,7 @@ async function main() {
   page.on("console", (msg) => msg.type() === "error" && konsolHatalari.push(msg.text()));
   page.on("pageerror", (err) => konsolHatalari.push(String(err)));
 
-  await page.goto(`${BASE_URL}/sunum`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE_URL}${ROTA}`, { waitUntil: "networkidle" });
   // Same print-scale rendering used for every verification screenshot this
   // project has taken (.sayfa's on-screen zoom:0.62 only lifts to the real
   // zoom:1 under @media print) — page.pdf() forces this anyway, but the PPTX

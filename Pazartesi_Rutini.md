@@ -337,3 +337,29 @@ Mete'nin "kronolojik olarak devam edelim" talimatıyla legacy PDF'in kalan 9 say
   - **DÖRDÜNCÜ, tamamen bağımsız çapraz kontrol (bugün, canlı):** TEFAS'ın `fonGnlBlgSiraliGetir` API'sine doğrudan sorgu atıldı (proje pipeline'ından tamamen ayrı, sıfırdan) — fon adı doğrulandı ("ATA PORTFÖY DÖRDÜNCÜ SERBEST (DÖVİZ) FON", gerçek/aktif fon, ~258M TL AUM, 160 yatırımcı). Fiyat: 2025-08-13 = 17,675573, 2026-08-13 = 21,738895 → trailing 12 ay = **+%22,99** — üçüncü kez, tamamen bağımsız bir yoldan, ~%23 doğrulandı.
   - **Sonuç: ~21 puanlık fark gerçek, hata değil.** Aktif yönetilen bir Eurobond/kredi fonunun, Türkiye'nin CDS'inin daraldığı dönemde (aynı sayfadaki CDS mini-grafiğiyle tutarlı) kupon + fiyat kazancı toplamı, sabit/düşük bir USD mevduat oranını fazlasıyla geçiyor. Emre'nin dosyasındaki grafik görsel olarak daha "tanıdık/yumuşak" ama altındaki veri kaynağı (eski Price!col34) zaten bilinen/belgelenmiş şekilde eksik — Mete'ye bu bulgularla birlikte bildirildi, onayı bekleniyor.
   - Not: bugünkü haftalık veri tazelemesi henüz commit edilmedi — diğer dosyalarla birlikte commitlenmeyi bekliyor.
+
+## Yabancı yatırımcı (İngilizce) sunumu — 2026-12-03
+
+Etem Öztekin'in talebi: potansiyel yabancı yatırımcılar için 5-6 slaytlık İngilizce tanıtım. Haftalık Türkçe deck'ten **bağımsız**; ona dokunmaz.
+
+- **Sayfa:** `ata-portfoy-web/app/sunum-en/page.tsx` → `http://localhost:3000/sunum-en` (6 slayt: kapak, Ata Grubu, Ata Portföy, fon getirileri, DPM, iletişim).
+- **Veri:** `python build_yabanci_getiriler.py` → `ata-portfoy-web/data/yabanci_getiriler.json`. AAL, DGH, AAV, AYA, LRT, ANZ'nin 2021-2025 takvim yılı + YTD TL/USD getirileri. Kaynak: `COPY Fon Broşür.xlsx` Price sayfası (TEFAS'ın 5 yıl sınırı yüzünden 2021 tam yıl TEFAS'tan çekilemiyor) + Yahoo `TRY=X`. Bitiş tarihi `Kapak_Ozet!Tarih`.
+- **LRT:** Broşür'de 2020-03-30 ile 2023-07-28 arası boşluk var; 2023 kısmi yıl (28.07.2023'ten), 2021-22 n/a.
+- **DPM:** `dpm_getirileri_girdi.json`'a yıllık TL getirileri (%) elle girilir, script USD'yi hesaplar. Boşken slayt "DRAFT — DPM return data pending" gösterir; rakam uydurulmaz.
+- **Export:** `npm run export -- --en` (dev server açıkken) → `Ata Portfoy Investor Presentation - {gün Ay yıl}.pdf/.pptx`.
+- **Doğrulama:** hesaplanan YTD/1Y/5Y rakamlar haftalık PDF'tekilerle ≤0,5 puan içinde (fark: TEFAS fiyatı ertesi gün kesinleşiyor).
+- **Not:** CSS `uppercase` lang="tr" sayfada "i"yi "İ" yapar; İngilizce sayfa `lang="en"` ile sarılı.
+
+### Fon risk değerleri otomatik (2026-12-04)
+
+`guncelle_fon_risk_degerleri.py` (haftalik_calistir.py'de "Fon risk değerleri" adımı): `COPY Fon Broşür.xlsx` > "ATA FON PERFORMANS (A-S-U)" sayfasındaki "Risk Değeri*" sütunundan (Rasyonet/EquityRT canlı) `Fon_Katalog!Risk_Degeri_1_7`'yi günceller. Neden: katalog elle bir kere doldurulmuştu, AED (5→6) ve YLC (6→5) eski kalmıştı (TEFAS fon detay sayfasıyla teyit edildi). Sadece katalogda var olan fon kodlarını günceller; yeni satır eklemez. LRT ve AI1 katalogda yok; İngilizce sunumda (`app/sunum-en/page.tsx`) elle yazılı.
+
+### Yabancı yatırımcı sunumu — güncellemeler (2026-12-04)
+
+- **Sayfa yapısı (7 slayt):** kapak, Ata Group, About Ata Portföy, Our Funds (katalog: 16 fon, risk + yönetim ücreti), Fund Performance, DPM, İletişim. `app/sunum-en/page.tsx`.
+- **AYA temettü dahil:** AYA çeyreklik kâr payı dağıtır; fiyat bazlı getiri temettüyü göstermez (2025: fiyat %12,0, temettü dahil %28,8). `build_yabanci_getiriler.py` Broşür > "Temettü Dahil Getiri" sayfasının endeksini kullanır (1 yıllık +%5,78 / fiyat -%4,11, Broşür A-S-U ile birebir doğrulandı); tabloda ana satır temettü dahil, altında silik "Price return only" satırı.
+- **LRT:** TEFAS ilk fiyat günü 31.07.2023 (KAP halka arz tarihi 10.07.2023, Etem Bey 2 Ağustos demişti). Risk 2/7 (TEFAS fon detay sayfası), ücret %1,50 (KAP). AI1: risk 2 (Broşür A-S-U), ücret %1,50 (KAP). İkisi `Fon_Katalog`'da yok, sayfada elle yazılı.
+- **Resmi İngilizce fon adları:** TEFAS `fonGnlBlgSiraliGetir` `dil: "EN"` yalnızca AAL, AAV, AED, AYA için verir (AYA'nınki eski ad, kullanılmadı); kalanlar kendi çevirimiz.
+- **18 mlr TL AuM:** Farshad'ın günlük AuM raporundan (2.12.2026: 17,50 mlr TL, yuvarlanıp 18). TEFAS'taki 24 fonun toplamı ~10,5 mlr TL; fark dışarıya kapalı (müşteriye özel) fonlardan. Slayt 3 bilerek değiştirilmedi.
+- ⚠ **Repo PUBLIC.** `dpm_getirileri_girdi.json` `.gitignore`'da. DPM getirisi girildikten sonra `ata-portfoy-web/data/yabanci_getiriler.json` müşteri hesabı getirilerini içerir: **o halini commit etme** (`git update-index --assume-unchanged` ya da DPM'siz haliyle).
+- TEFAS fon detay sayfası (`tefas.gov.tr/tr/fon-detayli-analiz/XXX`) otomatik erişime kapalı (F5); risk değeri için elle bakılır veya Broşür A-S-U kullanılır.
